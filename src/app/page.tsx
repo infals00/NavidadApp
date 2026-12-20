@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChildPhotoUpload } from "@/components/ChildPhotoUpload";
 import { createClient } from "@/lib/supabase/server";
-import { OCCASION_LABEL, type Child, type Gift, type Occasion } from "@/lib/types";
+import { GIFT_COLUMNS, OCCASION_LABEL, type Child, type Gift, type Occasion } from "@/lib/types";
 import { togglePurchased } from "./actions";
 
 const FILTERS = [
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ? await supabase
         .from("gifts")
         .select(
-          "id, child_id, title, giver_id, occasion, purchased, brand, price_eur, links, details, enrichment_status, giver:givers(id, name)",
+          GIFT_COLUMNS,
         )
         .eq("child_id", current.id)
         .order("purchased")
@@ -64,6 +64,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const pending = pendingCount ?? 0;
 
   const all = giftsData ?? [];
+
+  const giftPhotoPaths = all.map((g) => g.photo_path).filter((p): p is string => !!p);
+  const giftPhoto: Record<string, string> = {};
+  if (giftPhotoPaths.length) {
+    const { data: signed } = await supabase.storage.from("fotos").createSignedUrls(giftPhotoPaths, 3600);
+    signed?.forEach((s) => {
+      if (s.path && s.signedUrl) giftPhoto[s.path] = s.signedUrl;
+    });
+  }
   const gifts = all.filter((g) =>
     filter === "todos"
       ? true
@@ -194,6 +203,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     {g.purchased ? "✓" : ""}
                   </button>
                 </form>
+                {g.photo_path && giftPhoto[g.photo_path] && (
+                  <Link href={`/regalo/${g.id}`} className="shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={giftPhoto[g.photo_path]}
+                      alt=""
+                      className="h-14 w-14 rounded-lg object-cover"
+                    />
+                  </Link>
+                )}
                 <Link href={`/regalo/${g.id}`} className="min-w-0 flex-1">
                   <p className={`font-semibold ${g.purchased ? "line-through" : ""}`}>
                     {g.title}
@@ -202,8 +221,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     {g.giver ? `Lo regala ${g.giver.name}` : "Sin asignar"}
                     {g.price_eur != null && ` · ${Number(g.price_eur).toFixed(2).replace(".", ",")} €`}
                     {g.enrichment_status === "pending" && " · 🔎 buscando precio"}
-                    {g.links?.length > 0 && ` · ${g.links.length} tienda${g.links.length > 1 ? "s" : ""}`}
                   </p>
+                  {(g.store || g.purchase_mode) && (
+                    <p className="mt-0.5 text-sm text-stone-600">
+                      {g.purchase_mode === "online" ? "🌐 Internet" : g.purchase_mode === "tienda" ? "🏬 En tienda" : ""}
+                      {g.store && g.purchase_mode ? " · " : ""}
+                      {g.store}
+                    </p>
+                  )}
+                  {g.comment && (
+                    <p className="mt-0.5 line-clamp-2 text-sm italic text-stone-500">“{g.comment}”</p>
+                  )}
                 </Link>
                 <span
                   className={`chip shrink-0 ${
@@ -214,6 +242,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 >
                   {g.occasion === "reyes" ? "👑" : "🎅"} {OCCASION_LABEL[g.occasion]}
                 </span>
+                {g.product_url && (
+                  <a
+                    href={g.product_url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    aria-label="Abrir el enlace del producto"
+                    className="-ml-1 shrink-0 self-center text-lg"
+                  >
+                    🔗
+                  </a>
+                )}
               </li>
             ))}
           </ul>

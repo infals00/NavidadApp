@@ -29,5 +29,15 @@ export type Gift = {
   links: ShopLink[];
   details: { name?: string | null; age?: string | null; description?: string | null };
   enrichment_status: "pending" | "done" | "failed";
+  store: string | null;
+  purchase_mode: "online" | "tienda" | null;
+  product_url: string | null;
+  photo_path: string | null;
+  comment: string | null;
   giver: Pick<Giver, "id" | "name"> | null;
 };
+
+export const GIFT_COLUMNS =
+  "id, child_id, title, giver_id, occasion, purchased, brand, price_eur, links, details, enrichment_status, store, purchase_mode, product_url, photo_path, comment, giver:givers(id, name)";
+
+export const STORE_SUGGESTIONS = ["Amazon", "Toys\"R\"Us", "Juguettos", "El Corte Inglés", "Carrefour", "Imaginarium"];

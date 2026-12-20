@@ -1,4 +1,5 @@
-import type { Child, Gift, Giver } from "@/lib/types";
+import { STORE_SUGGESTIONS, type Child, type Gift, type Giver } from "@/lib/types";
+import { GiftPhotoInput } from "./GiftPhotoInput";
 import { GiverPicker } from "./GiverPicker";
 
 export function GiftForm({
@@ -8,6 +9,7 @@ export function GiftForm({
   gift,
   defaultChildId,
   submitLabel,
+  photoUrl,
 }: {
   action: (formData: FormData) => Promise<void>;
   kids: Child[];
@@ -15,6 +17,7 @@ export function GiftForm({
   gift?: Gift;
   defaultChildId?: string;
   submitLabel: string;
+  photoUrl?: string | null;
 }) {
   const occasion = gift?.occasion ?? "reyes";
   return (
@@ -80,6 +83,90 @@ export function GiftForm({
             </label>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm">
+        <legend className="px-1 text-sm font-semibold text-stone-600">Dónde y cómo comprarlo</legend>
+
+        <GiftPhotoInput defaultPath={gift?.photo_path} defaultUrl={photoUrl} />
+
+        <label className="flex flex-col gap-2">
+          <span className="text-sm text-stone-600">Tienda</span>
+          <input
+            name="store"
+            list="stores"
+            maxLength={80}
+            defaultValue={gift?.store ?? ""}
+            placeholder="p. ej. Juguettos"
+            className="input"
+          />
+          <datalist id="stores">
+            {STORE_SUGGESTIONS.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+        </label>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-stone-600">Comprar</span>
+          <div className="grid grid-cols-3 gap-2 text-sm">
+            {[
+              { v: "", l: "Sin decidir" },
+              { v: "online", l: "🌐 Internet" },
+              { v: "tienda", l: "🏬 En tienda" },
+            ].map((o) => (
+              <label key={o.v} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="purchase_mode"
+                  value={o.v}
+                  defaultChecked={(gift?.purchase_mode ?? "") === o.v}
+                  className="peer sr-only"
+                />
+                <span className="block rounded-xl border border-stone-300 bg-white py-2 text-center peer-checked:border-red-700 peer-checked:bg-red-50 peer-checked:font-semibold">
+                  {o.l}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex flex-col gap-2">
+          <span className="text-sm text-stone-600">Enlace al producto</span>
+          <input
+            name="product_url"
+            type="url"
+            inputMode="url"
+            defaultValue={gift?.product_url ?? ""}
+            placeholder="https://..."
+            className="input"
+          />
+        </label>
+
+        <label className="flex flex-col gap-2">
+          <span className="text-sm text-stone-600">Precio estimado (€)</span>
+          <input
+            name="price_eur"
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]+([.,][0-9]{1,2})?"
+            defaultValue={gift?.price_eur != null ? String(gift.price_eur).replace(".", ",") : ""}
+            placeholder="p. ej. 39,99"
+            className="input"
+          />
+        </label>
+
+        <label className="flex flex-col gap-2">
+          <span className="text-sm text-stone-600">Comentario</span>
+          <textarea
+            name="comment"
+            rows={3}
+            maxLength={1000}
+            defaultValue={gift?.comment ?? ""}
+            placeholder="Talla, color, si hay que reservarlo..."
+            className="input"
+          />
+        </label>
       </fieldset>
 
       {gift && (

@@ -113,11 +113,13 @@ export async function enrichGift(giftId: string, title: string) {
   try {
     const result = await search(title);
     if (!result) throw new Error("sin resultado");
+    // No pisar el precio que haya puesto la familia a mano.
+    const { data: current } = await db.from("gifts").select("price_eur").eq("id", giftId).single();
     await db
       .from("gifts")
       .update({
         brand: result.brand,
-        price_eur: result.price_eur,
+        price_eur: current?.price_eur ?? result.price_eur,
         links: result.links,
         details: { name: result.name, age: result.age, description: result.description },
         enrichment_status: "done",

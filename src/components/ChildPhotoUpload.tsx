@@ -2,21 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { shrinkImage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
-
-// Reduce la foto a 512px en el navegador para que suba rápido.
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const size = 512;
-  const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/jpeg", 0.85),
-  );
-}
 
 export function ChildPhotoUpload({
   childId,
@@ -44,7 +31,7 @@ export function ChildPhotoUpload({
       const path = `${slug}-${Date.now()}.jpg`;
       const { error: upErr } = await supabase.storage
         .from("fotos")
-        .upload(path, await shrink(file), { contentType: "image/jpeg" });
+        .upload(path, await shrinkImage(file, 512), { contentType: "image/jpeg" });
       if (upErr) throw upErr;
       const { error: dbErr } = await supabase
         .from("children")

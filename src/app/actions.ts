@@ -46,10 +46,20 @@ async function resolveGiver(supabase: Supabase, fd: FormData) {
 
 function giftFields(fd: FormData) {
   const occasion = str(fd, "occasion") === "papa_noel" ? "papa_noel" : "reyes";
+  const mode = str(fd, "purchase_mode");
+  const url = str(fd, "product_url");
+  const price = Number(str(fd, "price_eur").replace(",", "."));
+  const photo = str(fd, "photo_path");
   return {
     child_id: str(fd, "child_id"),
     title: str(fd, "title").slice(0, 200),
     occasion,
+    store: str(fd, "store").slice(0, 80) || null,
+    purchase_mode: mode === "online" || mode === "tienda" ? mode : null,
+    product_url: /^https?:\/\//i.test(url) ? url.slice(0, 1000) : null,
+    price_eur: str(fd, "price_eur") && Number.isFinite(price) && price >= 0 ? Math.round(price * 100) / 100 : null,
+    photo_path: /^regalos\/[\w-]+\.jpg$/.test(photo) ? photo : null,
+    comment: str(fd, "comment").slice(0, 1000) || null,
   };
 }
 

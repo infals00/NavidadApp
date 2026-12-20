@@ -8,7 +8,7 @@ Web para que la familia apunte los regalos de Navidad y Reyes de Marco y Clara: 
 
 ### 1. Supabase
 1. Crea un proyecto en [supabase.com](https://supabase.com) (región Central EU).
-2. **SQL Editor → New query**: pega el contenido de `supabase/migrations/0001_init.sql` y pulsa *Run*.
+2. **SQL Editor → New query**: ejecuta, en orden, `0001_init.sql`, `0002_child_photos.sql` y `0003_gift_details.sql` de `supabase/migrations/`.
 3. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up* (solo se entra por invitación).
 4. **Authentication → URL Configuration**: pon como *Site URL* la dirección de Vercel (paso 2).
 5. **Authentication → Emails → Invite user**: cambia el enlace del mensaje por
@@ -40,4 +40,5 @@ npm run dev
 - [x] Listas de Marco y Clara, filtros y marcar comprado
 - [x] Añadir, editar y borrar regalos; familiares e invitación por email
 - [x] Fotos de Marco y Clara (bucket privado; ejecutar `0002_child_photos.sql`)
+- [x] Tienda, comprar online/en tienda, enlace, precio, foto y comentario por regalo (ejecutar `0003_gift_details.sql`)
 - [x] Ficha automática con marca, PVP y enlaces de compra (Claude con búsqueda web)
