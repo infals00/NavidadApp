@@ -39,4 +39,5 @@ npm run dev
 - [x] Login con email y contraseña, alta de contraseña desde la invitación
 - [x] Listas de Marco y Clara, filtros y marcar comprado
 - [x] Añadir, editar y borrar regalos; familiares e invitación por email
+- [x] Fotos de Marco y Clara (bucket privado; ejecutar `0002_child_photos.sql`)
 - [x] Ficha automática con marca, PVP y enlaces de compra (Claude con búsqueda web)

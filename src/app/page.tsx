@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChildPhotoUpload } from "@/components/ChildPhotoUpload";
 import { createClient } from "@/lib/supabase/server";
 import { OCCASION_LABEL, type Child, type Gift, type Occasion } from "@/lib/types";
 import { togglePurchased } from "./actions";
@@ -14,13 +15,32 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const supabase = await createClient();
 
-  const { data: children } = await supabase
+  let { data: children } = await supabase
     .from("children")
-    .select("id, slug, name")
+    .select("id, slug, name, photo_path")
     .order("sort")
     .returns<Child[]>();
+  if (!children) {
+    // Por si aún no se ha ejecutado la migración de fotos (0002).
+    ({ data: children } = await supabase
+      .from("children")
+      .select("id, slug, name")
+      .order("sort")
+      .returns<Child[]>());
+  }
 
   const kids = children ?? [];
+
+  // Las fotos están en un bucket privado: enlaces firmados válidos 1 hora.
+  const paths = kids.map((k) => k.photo_path).filter((p): p is string => !!p);
+  const photoUrl: Record<string, string> = {};
+  if (paths.length) {
+    const { data: signed } = await supabase.storage.from("fotos").createSignedUrls(paths, 3600);
+    signed?.forEach((s) => {
+      if (s.path && s.signedUrl) photoUrl[s.path] = s.signedUrl;
+    });
+  }
+  const photoOf = (k: Child) => (k.photo_path ? photoUrl[k.photo_path] ?? null : null);
   const current = kids.find((k) => k.slug === params.nino) ?? kids[0];
   const filter = FILTERS.find((f) => f.key === params.filtro)?.key ?? "todos";
 
@@ -75,12 +95,26 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <Link
               key={k.id}
               href={href(k.slug, filter)}
-              className={`flex-1 border-b-4 py-2 text-center font-semibold ${
+              className={`flex flex-1 items-center justify-center gap-2 border-b-4 py-2 font-semibold ${
                 k.id === current?.id
                   ? "border-white"
                   : "border-transparent text-red-200"
               }`}
             >
+              {photoOf(k) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoOf(k)!}
+                  alt=""
+                  className={`h-8 w-8 rounded-full border-2 object-cover ${
+                    k.id === current?.id ? "border-white" : "border-red-300 opacity-70"
+                  }`}
+                />
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-800 text-sm">
+                  {k.name[0]}
+                </span>
+              )}
               {k.name}
             </Link>
           ))}
@@ -89,6 +123,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       {current && (
         <section className="px-4 pt-4">
+          <div className="mb-4 flex justify-center">
+            <ChildPhotoUpload
+              key={current.id}
+              childId={current.id}
+              slug={current.slug}
+              name={current.name}
+              photoUrl={photoOf(current)}
+            />
+          </div>
           <p className="text-sm text-stone-600">
             {all.length === 0
               ? `Aún no hay regalos para ${current.name}.`

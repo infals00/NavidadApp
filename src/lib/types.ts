@@ -5,7 +5,7 @@ export const OCCASION_LABEL: Record<Occasion, string> = {
   reyes: "Reyes",
 };
 
-export type Child = { id: string; slug: string; name: string };
+export type Child = { id: string; slug: string; name: string; photo_path?: string | null };
 
 export type Giver = {
   id: string;
