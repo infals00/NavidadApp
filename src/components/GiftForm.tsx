@@ -1,4 +1,5 @@
 import { STORE_SUGGESTIONS, type Child, type Gift, type Giver } from "@/lib/types";
+import { UrlFieldWithCopy } from "./CopyButton";
 import { GiftPhotoInput } from "./GiftPhotoInput";
 import { GiverPicker } from "./GiverPicker";
 
@@ -131,17 +132,10 @@ export function GiftForm({
           </div>
         </div>
 
-        <label className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <span className="text-sm text-stone-600">Enlace al producto</span>
-          <input
-            name="product_url"
-            type="url"
-            inputMode="url"
-            defaultValue={gift?.product_url ?? ""}
-            placeholder="https://..."
-            className="input"
-          />
-        </label>
+          <UrlFieldWithCopy defaultValue={gift?.product_url ?? ""} />
+        </div>
 
         <label className="flex flex-col gap-2">
           <span className="text-sm text-stone-600">Precio estimado (€)</span>

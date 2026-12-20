@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyButton } from "@/components/CopyButton";
 import { ChildPhotoUpload } from "@/components/ChildPhotoUpload";
 import { createClient } from "@/lib/supabase/server";
 import { GIFT_COLUMNS, OCCASION_LABEL, type Child, type Gift, type Occasion } from "@/lib/types";
@@ -252,6 +253,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   >
                     🔗
                   </a>
+                )}
+                {g.product_url && (
+                  <CopyButton text={g.product_url} className="-ml-1 self-center text-lg" />
                 )}
               </li>
             ))}
