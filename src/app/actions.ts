@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { enrichGift } from "@/lib/enrich";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -55,8 +57,13 @@ export async function addGift(fd: FormData) {
   const supabase = await createClient();
   const fields = giftFields(fd);
   const giver_id = await resolveGiver(supabase, fd);
-  const { error } = await supabase.from("gifts").insert({ ...fields, giver_id });
-  if (error) throw new Error("No se pudo guardar el regalo");
+  const { data: gift, error } = await supabase
+    .from("gifts")
+    .insert({ ...fields, giver_id })
+    .select("id")
+    .single();
+  if (error || !gift) throw new Error("No se pudo guardar el regalo");
+  after(() => enrichGift(gift.id, fields.title));
   revalidatePath("/");
   redirect(`/?nino=${await childSlug(supabase, fields.child_id)}`);
 }
@@ -66,11 +73,19 @@ export async function updateGift(fd: FormData) {
   const id = str(fd, "id");
   const fields = giftFields(fd);
   const giver_id = await resolveGiver(supabase, fd);
+  const { data: before } = await supabase.from("gifts").select("title").eq("id", id).single();
+  const titleChanged = before?.title !== fields.title;
   const { error } = await supabase
     .from("gifts")
-    .update({ ...fields, giver_id, purchased: fd.get("purchased") === "on" })
+    .update({
+      ...fields,
+      giver_id,
+      purchased: fd.get("purchased") === "on",
+      ...(titleChanged ? { enrichment_status: "pending" } : {}),
+    })
     .eq("id", id);
   if (error) throw new Error("No se pudo guardar el regalo");
+  if (titleChanged) after(() => enrichGift(id, fields.title));
   revalidatePath("/");
   redirect(`/?nino=${await childSlug(supabase, fields.child_id)}`);
 }
@@ -136,4 +151,17 @@ export async function inviteGiver(fd: FormData) {
   await supabase.from("givers").update({ invited_at: new Date().toISOString() }).eq("id", id);
   revalidatePath("/familia");
   redirect(`/familia?invitado=${encodeURIComponent(giver.name)}`);
+}
+
+export async function retryEnrich(fd: FormData) {
+  const supabase = await createClient();
+  const id = str(fd, "id");
+  const { data: gift } = await supabase
+    .from("gifts")
+    .update({ enrichment_status: "pending" })
+    .eq("id", id)
+    .select("id, title")
+    .single();
+  if (gift) after(() => enrichGift(gift.id, gift.title));
+  revalidatePath(`/regalo/${id}`);
 }

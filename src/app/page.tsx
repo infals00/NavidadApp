@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ? await supabase
         .from("gifts")
         .select(
-          "id, child_id, title, giver_id, occasion, purchased, brand, price_eur, links, giver:givers(id, name)",
+          "id, child_id, title, giver_id, occasion, purchased, brand, price_eur, links, details, enrichment_status, giver:givers(id, name)",
         )
         .eq("child_id", current.id)
         .order("purchased")
@@ -157,7 +157,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   </p>
                   <p className="mt-1 text-sm text-stone-600">
                     {g.giver ? `Lo regala ${g.giver.name}` : "Sin asignar"}
-                    {g.price_eur != null && ` · ${Number(g.price_eur).toFixed(2)} €`}
+                    {g.price_eur != null && ` · ${Number(g.price_eur).toFixed(2).replace(".", ",")} €`}
+                    {g.enrichment_status === "pending" && " · 🔎 buscando precio"}
+                    {g.links?.length > 0 && ` · ${g.links.length} tienda${g.links.length > 1 ? "s" : ""}`}
                   </p>
                 </Link>
                 <span

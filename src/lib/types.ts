@@ -27,5 +27,7 @@ export type Gift = {
   brand: string | null;
   price_eur: number | null;
   links: ShopLink[];
+  details: { name?: string | null; age?: string | null; description?: string | null };
+  enrichment_status: "pending" | "done" | "failed";
   giver: Pick<Giver, "id" | "name"> | null;
 };

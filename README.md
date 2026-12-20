@@ -23,6 +23,11 @@ Web para que la familia apunte los regalos de Navidad y Reyes de Marco y Clara: 
 2. Añade las variables de entorno de `.env.example` con los valores del paso 1.7.
 3. Despliega y copia la URL resultante en Supabase (paso 1.4).
 
+### 3. Ficha automática (opcional)
+Al guardar un regalo, la app pide a Claude que busque marca, PVP y enlaces en Amazon, Toys"R"Us y Juguettos.
+Crea una clave en [console.anthropic.com](https://console.anthropic.com) (de pago, céntimos por búsqueda) y añádela en Vercel como `ANTHROPIC_API_KEY`.
+Sin clave, la app funciona igual pero sin ficha.
+
 ### Desarrollo local
 ```bash
 cp .env.example .env.local   # y rellena los valores
@@ -34,4 +39,4 @@ npm run dev
 - [x] Login con email y contraseña, alta de contraseña desde la invitación
 - [x] Listas de Marco y Clara, filtros y marcar comprado
 - [x] Añadir, editar y borrar regalos; familiares e invitación por email
-- [ ] Ficha automática con marca, PVP y enlaces de compra
+- [x] Ficha automática con marca, PVP y enlaces de compra (Claude con búsqueda web)

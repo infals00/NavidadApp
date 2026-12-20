@@ -4,6 +4,8 @@ import { loadKidsAndGivers } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { addGift } from "../actions";
 
+export const maxDuration = 120;
+
 export default async function NewGiftPage({ searchParams }: PageProps<"/nuevo">) {
   const { nino } = await searchParams;
   const supabase = await createClient();
