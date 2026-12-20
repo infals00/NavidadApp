@@ -33,5 +33,5 @@ npm run dev
 ## Estado
 - [x] Login con email y contraseña, alta de contraseña desde la invitación
 - [x] Listas de Marco y Clara, filtros y marcar comprado
-- [ ] Añadir regalos y familiares, invitar por email
+- [x] Añadir, editar y borrar regalos; familiares e invitación por email
 - [ ] Ficha automática con marca, PVP y enlaces de compra

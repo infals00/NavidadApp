@@ -36,6 +36,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         .returns<Gift[]>()
     : { data: [] as Gift[] };
 
+  const { count: pendingCount } = await supabase
+    .from("givers")
+    .select("id", { count: "exact", head: true })
+    .is("user_id", null)
+    .is("invited_at", null);
+  const pending = pendingCount ?? 0;
+
   const all = giftsData ?? [];
   const gifts = all.filter((g) =>
     filter === "todos"
@@ -54,9 +61,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <header className="sticky top-0 z-10 bg-red-700 px-4 pt-4 text-white shadow">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold">🎄 Regalos</h1>
-          <form action="/auth/signout" method="post">
-            <button className="text-sm text-red-100 underline">Salir</button>
-          </form>
+          <div className="flex items-center gap-4 text-sm">
+            <Link href="/familia" className="text-red-100 underline">
+              Familia{pending > 0 ? ` (${pending})` : ""}
+            </Link>
+            <form action="/auth/signout" method="post">
+              <button className="text-red-100 underline">Salir</button>
+            </form>
+          </div>
         </div>
         <nav className="mt-3 flex">
           {kids.map((k) => (
@@ -107,6 +119,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             ))}
           </div>
 
+          {pending > 0 && (
+            <Link
+              href="/familia"
+              className="mt-4 block rounded-xl bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              {pending === 1 ? "Hay 1 familiar" : `Hay ${pending} familiares`} sin
+              invitar. Añade su email para que puedan entrar →
+            </Link>
+          )}
+
           <ul className="mt-4 flex flex-col gap-3">
             {gifts.map((g) => (
               <li
@@ -129,7 +151,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     {g.purchased ? "✓" : ""}
                   </button>
                 </form>
-                <div className="min-w-0 flex-1">
+                <Link href={`/regalo/${g.id}`} className="min-w-0 flex-1">
                   <p className={`font-semibold ${g.purchased ? "line-through" : ""}`}>
                     {g.title}
                   </p>
@@ -137,7 +159,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     {g.giver ? `Lo regala ${g.giver.name}` : "Sin asignar"}
                     {g.price_eur != null && ` · ${Number(g.price_eur).toFixed(2)} €`}
                   </p>
-                </div>
+                </Link>
                 <span
                   className={`chip shrink-0 ${
                     g.occasion === "reyes"
@@ -152,6 +174,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </ul>
         </section>
       )}
+
+      <Link
+        href={`/nuevo${current ? `?nino=${current.slug}` : ""}`}
+        className="fixed bottom-6 right-6 rounded-full bg-red-700 px-5 py-4 font-semibold text-white shadow-lg active:bg-red-800"
+      >
+        ＋ Añadir regalo
+      </Link>
     </main>
   );
 }
