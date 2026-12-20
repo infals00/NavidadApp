@@ -4,6 +4,22 @@ import { retryEnrich } from "@/app/actions";
 const eur = (n: number | null | undefined) =>
   n == null ? null : `${Number(n).toFixed(2).replace(".", ",")} €`;
 
+// Abre Claude (la app si está instalada, si no claude.ai) con la búsqueda ya escrita.
+function claudeOffersUrl(gift: Gift) {
+  const name = gift.details?.name || gift.title;
+  const extra = [
+    gift.brand && `de la marca ${gift.brand}`,
+    gift.product_url && `(este es el producto: ${gift.product_url})`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const prompt =
+    `Busca en internet las 5 mejores ofertas actuales en España para el juguete "${name}"${extra ? ` ${extra}` : ""}. ` +
+    "Para cada una dime la tienda, el precio con envío incluido, si está disponible para llegar antes de Reyes y el enlace directo. " +
+    "Ordénalas de más barata a más cara y presenta el resultado en una tabla.";
+  return `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+}
+
 export function GiftSheet({ gift }: { gift: Gift }) {
   const d = gift.details ?? {};
   const links = [...(gift.links ?? [])].sort(
@@ -64,6 +80,15 @@ export function GiftSheet({ gift }: { gift: Gift }) {
           <p className="text-xs text-stone-400">Precios orientativos en el momento de la búsqueda.</p>
         </div>
       )}
+
+      <a
+        href={claudeOffersUrl(gift)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-orange-700 py-3 font-semibold text-white active:bg-orange-800"
+      >
+        ✨ Buscar ofertas con Claude
+      </a>
     </section>
   );
 }
