@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#b91c1c"/>
+  <!-- lazo -->
+  <path d="M32 21c-3-7-12-9-14-4s6 6 14 4z" fill="#fde68a" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 21c3-7 12-9 14-4s-6 6-14 4z" fill="#fde68a" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- tapa -->
+  <rect x="13" y="21" width="38" height="10" rx="2" fill="#16a34a"/>
+  <!-- caja -->
+  <rect x="16" y="31" width="32" height="21" rx="2" fill="#22c55e"/>
+  <rect x="16" y="31" width="32" height="3" fill="#15803d" opacity=".5"/>
+  <!-- cinta -->
+  <rect x="29" y="21" width="6" height="31" fill="#fbbf24"/>
+  <circle cx="32" cy="21" r="3.2" fill="#f59e0b"/>
+  <!-- estrellitas -->
+  <path d="M10 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#fff"/>
+  <path d="M54 44l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff" opacity=".9"/>
+</svg>
