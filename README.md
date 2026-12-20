@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎄 Regalos de Marco y Clara
 
-## Getting Started
+Web para que la familia apunte los regalos de Navidad y Reyes de Marco y Clara: quién regala cada cosa, si es de Papá Noel o de Reyes, y si ya está comprado. Pensada para el móvil.
 
-First, run the development server:
+**Tecnología:** Next.js 16 (TypeScript, Tailwind) · Supabase (base de datos y login con email y contraseña) · Vercel (hosting).
 
+## Puesta en marcha
+
+### 1. Supabase
+1. Crea un proyecto en [supabase.com](https://supabase.com) (región Central EU).
+2. **SQL Editor → New query**: pega el contenido de `supabase/migrations/0001_init.sql` y pulsa *Run*.
+3. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up* (solo se entra por invitación).
+4. **Authentication → URL Configuration**: pon como *Site URL* la dirección de Vercel (paso 2).
+5. **Authentication → Emails → Invite user**: cambia el enlace del mensaje por
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
+   y en **Reset password** por
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+6. **Authentication → Users → Add user → Create new user**: crea tu propio usuario con email y contraseña (marca *Auto Confirm User*).
+7. **Project Settings → API Keys**: copia la URL del proyecto, la *publishable key* y la *secret key*.
+
+### 2. Vercel
+1. En [vercel.com](https://vercel.com) importa este repositorio de GitHub.
+2. Añade las variables de entorno de `.env.example` con los valores del paso 1.7.
+3. Despliega y copia la URL resultante en Supabase (paso 1.4).
+
+### Desarrollo local
 ```bash
+cp .env.example .env.local   # y rellena los valores
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Estado
+- [x] Login con email y contraseña, alta de contraseña desde la invitación
+- [x] Listas de Marco y Clara, filtros y marcar comprado
+- [ ] Añadir regalos y familiares, invitar por email
+- [ ] Ficha automática con marca, PVP y enlaces de compra
